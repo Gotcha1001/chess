@@ -2,7 +2,7 @@
 const authConfig = {
   providers: [
     {
-      domain: "https://quiet-husky-70.clerk.accounts.dev",
+      domain: "https://in-mammal-89.clerk.accounts.dev",
       applicationID: "convex", // ← must be "convex", not a dynamic env var
     },
   ],

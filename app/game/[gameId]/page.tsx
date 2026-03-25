@@ -1,72 +1,112 @@
-"use client";
+// "use client";
+// import { useUser } from "@clerk/nextjs";
+// import { useQuery } from "convex/react";
+// import { api } from "@/convex/_generated/api";
+// import { Id } from "@/convex/_generated/dataModel";
+// import { useParams } from "next/navigation";
+// import WaitingRoom from "@/app/components/WaitingRoom";
+// import ChessGameboard from "@/app/components/Chessgameboard";
 
-import { useParams, useRouter } from "next/navigation";
+// export default function GamePage() {
+//   const { user } = useUser();
+//   const params = useParams();
+//   const gameId = params.gameId as Id<"rooms">;
+
+//   const room = useQuery(api.room.getRoom, { roomId: gameId });
+//   const players = useQuery(api.room.getRoomPlayers, { roomId: gameId });
+//   const game = useQuery(api.game.getGame, { roomId: gameId });
+
+//   if (!user || !room || !players) {
+//     return (
+//       <div className="min-h-screen bg-slate-900 flex items-center justify-center">
+//         <div className="text-slate-400 text-xl animate-pulse">
+//           Loading game...
+//         </div>
+//       </div>
+//     );
+//   }
+
+//   if (!game || room.status === "waiting") {
+//     return (
+//       <WaitingRoom
+//         room={room}
+//         players={players}
+//         currentUserId={user.id}
+//       />
+//     );
+//   }
+
+//   return (
+//     <ChessGameboard
+//       room={room}
+//       game={game}
+//       players={players}
+//       currentUserId={user.id}
+//     />
+//   );
+// }
+
+"use client";
 import { useUser } from "@clerk/nextjs";
-import { useQuery, useMutation } from "convex/react";
+import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
-import { WaitingRoom } from "@/app/components/WaitingRoom";
-import { GameBoard } from "@/app/components/Gameboard";
-import { WinScreen } from "@/app/components/Winscreen";
+import { useParams } from "next/navigation";
+import WaitingRoom from "@/app/components/WaitingRoom";
+import ChessGameboard from "@/app/components/Chessgameboard";
+import { useBackground } from "@/app/context/BackgroundContext";
 
 export default function GamePage() {
-  const { gameId } = useParams();
-  const { user, isLoaded } = useUser();
-  const router = useRouter();
+  const { user } = useUser();
+  const params = useParams();
+  const gameId = params.gameId as Id<"rooms">;
 
-  // Cast the URL param to a Convex Id
-  const roomId = gameId as Id<"rooms">;
+  const { selected: bg } = useBackground();
 
-  const room = useQuery(api.rooms.getRoom, { roomId });
-  const players = useQuery(api.rooms.getRoomPlayers, { roomId });
-  const game = useQuery(api.game.getGame, { roomId });
+  const room = useQuery(api.room.getRoom, { roomId: gameId });
+  const players = useQuery(api.room.getRoomPlayers, { roomId: gameId });
+  const game = useQuery(api.game.getGame, { roomId: gameId });
 
-  if (!isLoaded || room === undefined) {
-    return <div>Loading...</div>;
-  }
-
-  // Room not found
-  if (room === null) {
-    router.push("/lobby");
-    return null;
-  }
-
-  // Redirect unauthenticated users
-  if (!user) {
-    router.push("/");
-    return null;
-  }
-
-  // Game finished — show win screen
-  if (game?.status === "finished" && game.winnerId) {
-    const winner = players?.find((p) => p.userId === game.winnerId);
+  // Loading state with background
+  if (!user || !room || !players) {
     return (
-      <WinScreen
-        winnerName={winner?.name ?? "Unknown"}
-        isWinner={game.winnerId === user.id}
-        roomId={roomId}
-      />
+      <div
+        className="min-h-screen flex items-center justify-center relative"
+        style={
+          bg.src
+            ? {
+                backgroundImage: `url(${bg.src})`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+              }
+            : { backgroundColor: "#0f172a" }
+        }
+      >
+        {bg.overlay && (
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{ background: bg.overlay }}
+          />
+        )}
+        <div className="relative z-10 text-slate-400 text-xl animate-pulse">
+          Loading game...
+        </div>
+      </div>
     );
   }
 
-  // Game active — show board
-  if (room.status === "playing" && game && players) {
-    return (
-      <GameBoard
-        room={room}
-        game={game}
-        players={players}
-        currentUserId={user.id}
-      />
-    );
-  }
-
-  // Room waiting — show waiting room
-  if (players) {
+  if (!game || room.status === "waiting") {
     return (
       <WaitingRoom room={room} players={players} currentUserId={user.id} />
     );
   }
 
-  return <div>Loading room...</div>;
+  return (
+    <ChessGameboard
+      room={room}
+      game={game}
+      players={players}
+      currentUserId={user.id}
+    />
+  );
 }

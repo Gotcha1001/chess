@@ -56,7 +56,7 @@ export const BACKGROUNDS: BackgroundOption[] = [
   },
 ];
 
-const STORAGE_KEY = "uno-board-bg";
+const STORAGE_KEY = "chess-board-bg";
 const DEFAULT_ID = "felt";
 
 interface BackgroundContextValue {

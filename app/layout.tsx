@@ -67,10 +67,11 @@ import { ThemeProvider } from "next-themes";
 import { ConvexClientProvider } from "./ConvexClientProvider";
 import Navbar from "./components/Navbar";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
-
 import Provider from "./provider";
 import { AppSidebar } from "./components/Appsidebar";
 import { BackgroundProvider } from "./context/BackgroundContext";
+import { BoardThemeProvider } from "./context/Boardthemecontext";
+// ← add this
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({
@@ -79,8 +80,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "UNO Arena",
-  description: "Real-time multiplayer UNO",
+  title: "Chess Deluxe",
+  description: "Real-time Chess",
 };
 
 export default function RootLayout({
@@ -98,17 +99,22 @@ export default function RootLayout({
             <ConvexClientProvider>
               <Provider>
                 <BackgroundProvider>
-                  <SidebarProvider>
-                    <div className="flex min-h-screen w-full flex-col">
-                      <Navbar />
-                      <div className="flex flex-1 overflow-hidden">
-                        <AppSidebar />
-                        <SidebarInset className="flex-1 overflow-auto">
-                          <main className="p-4 lg:p-6">{children}</main>
-                        </SidebarInset>
+                  <BoardThemeProvider>
+                    {" "}
+                    {/* ← wrap here */}
+                    <SidebarProvider>
+                      <div className="flex min-h-screen w-full flex-col">
+                        <Navbar />
+                        <div className="flex flex-1 overflow-hidden">
+                          <AppSidebar />
+                          <SidebarInset className="flex-1 overflow-auto">
+                            <main className="p-4 lg:p-6">{children}</main>
+                          </SidebarInset>
+                        </div>
                       </div>
-                    </div>
-                  </SidebarProvider>
+                    </SidebarProvider>
+                  </BoardThemeProvider>{" "}
+                  {/* ← close here */}
                 </BackgroundProvider>
 
                 <Toaster richColors />

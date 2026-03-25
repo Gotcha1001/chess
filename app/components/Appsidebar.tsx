@@ -4,12 +4,11 @@ import * as React from "react";
 import {
   Home,
   Users,
-  Play,
   Trophy,
   History,
-  Gamepad2,
+  Bot,
+  Swords,
   Settings,
-  MonitorSpeaker,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -31,13 +30,13 @@ import { UserButton } from "@clerk/nextjs";
 import { motion } from "framer-motion";
 
 const NAV_ITEMS = [
-  { label: "Dashboard", path: "/dashboard", icon: Home },
-  { label: "Lobby", path: "/lobby", icon: Users },
-  { label: "Play vs Bot", path: "/play", icon: Gamepad2 },
-  { label: "Play Locally", path: "/local", icon: MonitorSpeaker, badge: "🏠" }, // ← NEW
-  { label: "Game History", path: "/history", icon: History },
-  { label: "Leaderboard", path: "/leaderboard", icon: Trophy, badge: "🔥" },
-  { label: "Settings", path: "/settings", icon: Settings },
+  { label: "Dashboard",    path: "/dashboard",   icon: Home    },
+  { label: "Lobby",        path: "/lobby",        icon: Users   },
+  { label: "Play vs AI",   path: "/vs-ai",        icon: Bot     },
+  { label: "Pass & Play",  path: "/local",        icon: Swords  },
+  { label: "Game History", path: "/history",      icon: History },
+  { label: "Leaderboard",  path: "/leaderboard",  icon: Trophy, badge: "🔥" },
+  { label: "Settings",     path: "/settings",     icon: Settings },
 ];
 
 export function AppSidebar() {
@@ -51,33 +50,33 @@ export function AppSidebar() {
   };
 
   return (
-    <Sidebar className="relative w-64 bg-white dark:bg-indigo-950">
-      {/* Animated dark background (dark mode only) */}
-      <div className="hidden dark:block absolute inset-0 z-0 overflow-hidden">
+    <Sidebar className="relative w-64 bg-slate-900">
+      {/* Subtle animated background */}
+      <div className="absolute inset-0 z-0 overflow-hidden">
         <motion.div
-          className="absolute top-[-200px] left-[-200px] w-[600px] h-[600px] rounded-full bg-purple-900 opacity-60"
-          animate={{ scale: [1, 1.3, 1], x: [0, 50, 0], y: [0, -50, 0] }}
+          className="absolute top-[-200px] left-[-200px] w-[500px] h-[500px] rounded-full bg-amber-500/5"
+          animate={{ scale: [1, 1.2, 1], x: [0, 30, 0], y: [0, -30, 0] }}
           transition={{ duration: 20, repeat: Infinity, repeatType: "mirror" }}
         />
         <motion.div
-          className="absolute bottom-[-250px] right-[-250px] w-[700px] h-[700px] rounded-full bg-indigo-950 opacity-50"
-          animate={{ scale: [1, 1.25, 1], x: [0, -50, 0], y: [0, 50, 0] }}
+          className="absolute bottom-[-200px] right-[-200px] w-[500px] h-[500px] rounded-full bg-slate-700/30"
+          animate={{ scale: [1, 1.15, 1], x: [0, -30, 0], y: [0, 30, 0] }}
           transition={{ duration: 25, repeat: Infinity, repeatType: "mirror" }}
         />
       </div>
 
       {/* Header */}
-      <SidebarHeader className="border-b border-gray-200 dark:border-purple-800 p-4 relative z-10">
+      <SidebarHeader className="border-b border-slate-700 p-4 relative z-10">
         <Link href="/" className="flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-600 dark:bg-purple-700 shadow-lg">
-            <Play className="h-5 w-5 text-white" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500 shadow-lg">
+            <span className="text-lg leading-none">♟</span>
           </div>
           <div className="flex flex-col">
-            <span className="text-base font-bold leading-none tracking-tight text-black dark:text-white">
-              UNO Arena
+            <span className="text-base font-bold leading-none tracking-tight text-white">
+              Chess Arena
             </span>
-            <span className="text-[10px] text-gray-500 dark:text-purple-300 uppercase tracking-widest">
-              Multiplayer Card Game
+            <span className="text-[10px] text-slate-400 uppercase tracking-widest">
+              Multiplayer Chess
             </span>
           </div>
         </Link>
@@ -86,7 +85,7 @@ export function AppSidebar() {
       {/* Navigation */}
       <SidebarContent className="relative z-10">
         <SidebarGroup>
-          <SidebarGroupLabel className="text-gray-500 dark:text-purple-300">
+          <SidebarGroupLabel className="text-slate-500">
             Navigation
           </SidebarGroupLabel>
           <SidebarGroupContent>
@@ -96,14 +95,14 @@ export function AppSidebar() {
                   <SidebarMenuButton
                     onClick={() => handleNav(path)}
                     isActive={pathname === path}
-                    className="cursor-pointer text-gray-700 dark:text-purple-200 hover:text-purple-600 dark:hover:text-purple-300 rounded-md"
+                    className="cursor-pointer text-slate-300 hover:text-white hover:bg-slate-800 rounded-md data-[active=true]:bg-amber-500/20 data-[active=true]:text-amber-400"
                   >
                     <Icon className="h-4 w-4" />
                     <span className="flex-1">{label}</span>
                     {badge && (
                       <Badge
                         variant="secondary"
-                        className="ml-auto text-[10px] px-1.5 py-0"
+                        className="ml-auto text-[10px] px-1.5 py-0 bg-slate-700 text-slate-300"
                       >
                         {badge}
                       </Badge>
@@ -117,9 +116,9 @@ export function AppSidebar() {
       </SidebarContent>
 
       {/* Footer */}
-      <SidebarFooter className="border-t border-gray-200 dark:border-purple-800 p-4 relative z-10">
+      <SidebarFooter className="border-t border-slate-700 p-4 relative z-10">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-medium text-gray-700 dark:text-purple-200">
+          <span className="text-sm font-medium text-slate-300">
             My Account
           </span>
           <UserButton />

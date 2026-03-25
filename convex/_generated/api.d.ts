@@ -9,7 +9,7 @@
  */
 
 import type * as game from "../game.js";
-import type * as rooms from "../rooms.js";
+import type * as room from "../room.js";
 import type * as user from "../user.js";
 
 import type {
@@ -20,7 +20,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   game: typeof game;
-  rooms: typeof rooms;
+  room: typeof room;
   user: typeof user;
 }>;
 

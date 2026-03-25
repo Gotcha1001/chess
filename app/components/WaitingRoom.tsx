@@ -1,280 +1,29 @@
-// "use client";
-
-// import { useMutation } from "convex/react";
-// import { api } from "@/convex/_generated/api";
-// import { Id } from "@/convex/_generated/dataModel";
-// import { useRouter } from "next/navigation";
-
-// interface Room {
-//   _id: Id<"rooms">;
-//   name: string;
-//   hostId: string;
-//   hostName: string;
-//   status: "waiting" | "playing" | "finished";
-//   maxPlayers: number;
-//   playerIds: string[];
-//   createdAt: number;
-// }
-
-// interface Player {
-//   _id: Id<"players">;
-//   roomId: Id<"rooms">;
-//   userId: string;
-//   name: string;
-//   avatarUrl?: string;
-//   isBot: boolean;
-//   isReady: boolean;
-//   isConnected: boolean;
-//   hand: string[];
-//   seatIndex: number;
-// }
-// import { motion } from "framer-motion";
-// import { Bot, UserRound, Crown, Play, LogOut, Copy } from "lucide-react";
-// import { toast } from "sonner";
-// import { Button } from "@/components/ui/button";
-
-// interface Props {
-//   room: Room;
-//   players: Player[];
-//   currentUserId: string;
-// }
-
-// export function WaitingRoom({ room, players, currentUserId }: Props) {
-//   const router = useRouter();
-//   const startGame = useMutation(api.game.startGame);
-//   const addBot = useMutation(api.rooms.addBot);
-//   const leaveRoom = useMutation(api.rooms.leaveRoom);
-//   const setReady = useMutation(api.rooms.setReady);
-
-//   const isHost = room.hostId === currentUserId;
-//   const myPlayer = players.find((p) => p.userId === currentUserId);
-//   const canStart = isHost && players.length >= 2;
-
-//   const handleStart = async () => {
-//     try {
-//       await startGame({ roomId: room._id, requesterId: currentUserId });
-//     } catch (e: unknown) {
-//       toast.error(e instanceof Error ? e.message : "Failed to start game");
-//     }
-//   };
-
-//   const handleAddBot = async () => {
-//     try {
-//       await addBot({ roomId: room._id, requesterId: currentUserId });
-//       toast.success("Bot added!");
-//     } catch (e: unknown) {
-//       toast.error(e instanceof Error ? e.message : "Failed to add bot");
-//     }
-//   };
-
-//   const handleLeave = async () => {
-//     await leaveRoom({ roomId: room._id, userId: currentUserId });
-//     router.push("/lobby");
-//   };
-
-//   const handleCopyLink = () => {
-//     navigator.clipboard.writeText(window.location.href);
-//     toast.success("Room link copied!");
-//   };
-
-//   const handleToggleReady = async () => {
-//     await setReady({
-//       roomId: room._id,
-//       userId: currentUserId,
-//       isReady: !myPlayer?.isReady,
-//     });
-//   };
-
-//   return (
-//     <div className="max-w-md mx-auto py-8 px-4">
-//       {/* Header */}
-//       <div className="flex items-center justify-between mb-6">
-//         <h1 className="text-2xl font-bold text-black dark:text-white">
-//           {room.name}
-//         </h1>
-//         <Button
-//           variant="outline"
-//           size="sm"
-//           className="flex items-center gap-1"
-//           onClick={handleLeave}
-//         >
-//           <LogOut size={14} /> Leave
-//         </Button>
-//       </div>
-
-//       {/* Room info */}
-//       <motion.div
-//         className="p-5 rounded-2xl border border-gray-200 dark:border-purple-800 bg-white dark:bg-purple-950/40 mb-4 text-center"
-//         initial={{ opacity: 0, y: 20 }}
-//         animate={{ opacity: 1, y: 0 }}
-//       >
-//         <p className="text-gray-500 dark:text-purple-300 mb-3">
-//           Waiting for players... ({players.length}/{room.maxPlayers})
-//         </p>
-//         <Button
-//           variant="outline"
-//           size="sm"
-//           className="flex items-center gap-2 mx-auto"
-//           onClick={handleCopyLink}
-//         >
-//           <Copy size={14} /> Share Room Link
-//         </Button>
-//       </motion.div>
-
-//       {/* Players list */}
-//       <div className="p-4 rounded-2xl border border-gray-200 dark:border-purple-800 bg-white dark:bg-purple-950/40 mb-4 space-y-2">
-//         <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-500 dark:text-purple-300 mb-3">
-//           Players
-//         </h2>
-
-//         {players.map((player, i) => (
-//           <motion.div
-//             key={player._id}
-//             initial={{ opacity: 0, x: -15 }}
-//             animate={{ opacity: 1, x: 0 }}
-//             transition={{ delay: i * 0.08 }}
-//             className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 dark:bg-purple-900/30"
-//           >
-//             <div
-//               className="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold"
-//               style={{
-//                 background: player.isBot
-//                   ? "#4a4a6a"
-//                   : "linear-gradient(135deg, #9333ea, #7c3aed)",
-//               }}
-//             >
-//               {player.isBot ? <Bot size={18} /> : <UserRound size={18} />}
-//             </div>
-//             <div className="flex-1">
-//               <div className="flex items-center gap-2">
-//                 <span className="font-medium text-sm text-black dark:text-white">
-//                   {player.name}
-//                 </span>
-//                 {player.userId === room.hostId && (
-//                   <Crown size={12} className="text-yellow-500" />
-//                 )}
-//                 {player.isBot && (
-//                   <span className="text-xs px-2 py-0.5 rounded-full bg-gray-200 dark:bg-purple-800 text-gray-600 dark:text-purple-300">
-//                     BOT
-//                   </span>
-//                 )}
-//               </div>
-//             </div>
-//             <div
-//               className="w-2 h-2 rounded-full"
-//               style={{
-//                 background:
-//                   player.isReady || player.isBot ? "#22c55e" : "#d1d5db",
-//               }}
-//             />
-//           </motion.div>
-//         ))}
-
-//         {/* Empty slots */}
-//         {Array.from({ length: room.maxPlayers - players.length }).map(
-//           (_, i) => (
-//             <div
-//               key={`empty-${i}`}
-//               className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-gray-200 dark:border-purple-800"
-//             >
-//               <div className="w-10 h-10 rounded-full bg-gray-200 dark:bg-purple-900" />
-//               <span className="text-sm text-gray-400 dark:text-purple-400">
-//                 Waiting for player...
-//               </span>
-//             </div>
-//           ),
-//         )}
-//       </div>
-
-//       {/* Actions */}
-//       <div className="space-y-3">
-//         {isHost ? (
-//           <>
-//             {players.length < room.maxPlayers && (
-//               <Button
-//                 variant="outline"
-//                 className="w-full flex items-center justify-center gap-2"
-//                 onClick={handleAddBot}
-//               >
-//                 <Bot size={16} /> Add AI Bot
-//               </Button>
-//             )}
-//             <Button
-//               className={`w-full py-6 text-lg flex items-center justify-center gap-2 ${
-//                 canStart
-//                   ? "bg-purple-600 hover:bg-purple-500 text-white"
-//                   : "bg-gray-200 dark:bg-purple-900/30 text-gray-400 cursor-not-allowed"
-//               }`}
-//               onClick={canStart ? handleStart : undefined}
-//               disabled={!canStart}
-//             >
-//               <Play size={20} />
-//               {players.length < 2 ? "Need 2+ Players" : "Start Game"}
-//             </Button>
-//           </>
-//         ) : (
-//           <Button
-//             variant="outline"
-//             className="w-full py-6 text-lg"
-//             onClick={handleToggleReady}
-//           >
-//             {myPlayer?.isReady
-//               ? "✓ Ready! (click to unready)"
-//               : "Mark as Ready"}
-//           </Button>
-//         )}
-//       </div>
-
-//       {!isHost && (
-//         <p className="text-center text-sm mt-4 text-gray-500 dark:text-purple-400">
-//           Waiting for host to start the game...
-//         </p>
-//       )}
-//     </div>
-//   );
-// }
 "use client";
-
-// ─── CHANGES FROM ORIGINAL ────────────────────────────────────────────────────
-// 1. Import useSoundManager
-// 2. play("gameStart") on handleStart
-// 3. play("buttonClick") on handleAddBot, handleCopyLink, handleToggleReady
-// 4. play("roomJoin") when a new player joins (reactive useEffect on players.length)
-// ─────────────────────────────────────────────────────────────────────────────
-
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { Id } from "@/convex/_generated/dataModel";
-import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Bot, UserRound, Crown, Play, LogOut, Copy } from "lucide-react";
-import { toast } from "sonner";
+import { Bot, Play, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useEffect, useRef } from "react";
-import { useSoundManager } from "@/hooks/useSoundManager"; // ← adjust path
-
-interface Room {
-  _id: Id<"rooms">;
-  name: string;
-  hostId: string;
-  hostName: string;
-  status: "waiting" | "playing" | "finished";
-  maxPlayers: number;
-  playerIds: string[];
-  createdAt: number;
-}
+import { toast } from "sonner";
+import { Id } from "@/convex/_generated/dataModel";
+import { useBackground } from "@/app/context/BackgroundContext"; // ← Added
 
 interface Player {
   _id: Id<"players">;
-  roomId: Id<"rooms">;
   userId: string;
   name: string;
   avatarUrl?: string;
   isBot: boolean;
   isReady: boolean;
-  isConnected: boolean;
-  hand: string[];
-  seatIndex: number;
+  color: "white" | "black" | "unassigned";
+}
+
+interface Room {
+  _id: Id<"rooms">;
+  name: string;
+  hostId: string;
+  timeControl: string;
+  playerIds: string[];
 }
 
 interface Props {
@@ -283,215 +32,179 @@ interface Props {
   currentUserId: string;
 }
 
-export function WaitingRoom({ room, players, currentUserId }: Props) {
-  const router = useRouter();
-  const startGame = useMutation(api.game.startGame);
-  const addBot = useMutation(api.rooms.addBot);
-  const leaveRoom = useMutation(api.rooms.leaveRoom);
-  const setReady = useMutation(api.rooms.setReady);
+export default function WaitingRoom({ room, players, currentUserId }: Props) {
+  const { selected: bg } = useBackground(); // ← Added
 
-  const { play } = useSoundManager();
+  const startGame = useMutation(api.game.startGame);
+  const addBot = useMutation(api.room.addBot);
+  const setReady = useMutation(api.room.setReady);
 
   const isHost = room.hostId === currentUserId;
   const myPlayer = players.find((p) => p.userId === currentUserId);
   const canStart = isHost && players.length >= 2;
 
-  // ── Sound: play roomJoin whenever the player count goes up ────────────────
-  const prevPlayerCount = useRef(players.length);
-  useEffect(() => {
-    if (players.length > prevPlayerCount.current) {
-      play("roomJoin");
-    }
-    prevPlayerCount.current = players.length;
-  }, [players.length, play]);
-
-  // ── Handlers ──────────────────────────────────────────────────────────────
+  const bgStyle = bg.src
+    ? {
+        backgroundImage: `url(${bg.src})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+      }
+    : { backgroundColor: "#0f172a" };
 
   const handleStart = async () => {
     try {
-      play("gameStart"); // ← fanfare before the mutation
       await startGame({ roomId: room._id, requesterId: currentUserId });
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : "Failed to start game");
+      toast.error(e instanceof Error ? e.message : "Failed to start");
     }
   };
 
   const handleAddBot = async () => {
     try {
-      play("buttonClick");
       await addBot({ roomId: room._id, requesterId: currentUserId });
-      toast.success("Bot added!");
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : "Failed to add bot");
     }
   };
 
-  const handleLeave = async () => {
-    await leaveRoom({ roomId: room._id, userId: currentUserId });
-    router.push("/lobby");
-  };
-
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(window.location.href);
-    play("buttonClick");
-    toast.success("Room link copied!");
-  };
-
-  const handleToggleReady = async () => {
-    play("buttonClick");
+  const handleReady = async () => {
+    if (!myPlayer) return;
     await setReady({
       roomId: room._id,
       userId: currentUserId,
-      isReady: !myPlayer?.isReady,
+      isReady: !myPlayer.isReady,
     });
   };
 
-  // ── Render ─────────────────────────────────────────────────────────────────
+  const copyInvite = () => {
+    navigator.clipboard.writeText(window.location.href);
+    toast.success("Link copied!");
+  };
 
   return (
-    <div className="max-w-md mx-auto py-8 px-4">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-black dark:text-white">
-          {room.name}
-        </h1>
-        <Button
-          variant="outline"
-          size="sm"
-          className="flex items-center gap-1"
-          onClick={handleLeave}
+    <div
+      className="min-h-screen flex items-center justify-center p-4 relative"
+      style={bgStyle}
+    >
+      {/* Background Overlay */}
+      {bg.overlay && (
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{ background: bg.overlay }}
+        />
+      )}
+
+      <div className="relative z-10 w-full max-w-md">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="p-6 rounded-2xl border border-slate-700 bg-slate-800"
         >
-          <LogOut size={14} /> Leave
-        </Button>
-      </div>
+          <div className="text-center mb-6">
+            <div className="text-5xl mb-2">♟</div>
+            <h2 className="text-xl font-black text-white">{room.name}</h2>
+            <p className="text-slate-400 text-sm mt-1 capitalize">
+              {room.timeControl} · Waiting for players
+            </p>
+          </div>
 
-      {/* Room info */}
-      <motion.div
-        className="p-5 rounded-2xl border border-gray-200 dark:border-purple-800 bg-white dark:bg-purple-950/40 mb-4 text-center"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
-        <p className="text-gray-500 dark:text-purple-300 mb-3">
-          Waiting for players... ({players.length}/{room.maxPlayers})
-        </p>
-        <Button
-          variant="outline"
-          size="sm"
-          className="flex items-center gap-2 mx-auto"
-          onClick={handleCopyLink}
-        >
-          <Copy size={14} /> Share Room Link
-        </Button>
-      </motion.div>
+          {/* Player seats */}
+          <div className="space-y-3 mb-6">
+            {[0, 1].map((seatIdx) => {
+              const p = players[seatIdx];
+              const color = seatIdx === 0 ? "white" : "black";
+              const symbol = seatIdx === 0 ? "♔" : "♚";
+              return (
+                <div
+                  key={seatIdx}
+                  className={`flex items-center gap-3 p-3 rounded-xl border ${
+                    p
+                      ? "border-slate-600 bg-slate-700"
+                      : "border-dashed border-slate-600 bg-slate-800"
+                  }`}
+                >
+                  <div className="w-10 h-10 rounded-full bg-slate-600 flex items-center justify-center text-lg font-bold text-white overflow-hidden">
+                    {p?.avatarUrl ? (
+                      <img
+                        src={p.avatarUrl}
+                        alt=""
+                        className="w-full h-full object-cover"
+                      />
+                    ) : p ? (
+                      p.name[0].toUpperCase()
+                    ) : (
+                      symbol
+                    )}
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-white text-sm font-semibold">
+                      {p ? p.name : "Waiting..."}
+                      {p?.isBot && (
+                        <span className="text-xs text-slate-400 ml-1">
+                          (Bot)
+                        </span>
+                      )}
+                    </p>
+                    <p className="text-xs text-slate-400 capitalize">
+                      {symbol} {color}
+                    </p>
+                  </div>
+                  {p?.isReady && (
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-green-900/40 border border-green-500/30 text-green-300">
+                      Ready
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
 
-      {/* Players list */}
-      <div className="p-4 rounded-2xl border border-gray-200 dark:border-purple-800 bg-white dark:bg-purple-950/40 mb-4 space-y-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-500 dark:text-purple-300 mb-3">
-          Players
-        </h2>
-        {players.map((player, i) => (
-          <motion.div
-            key={player._id}
-            initial={{ opacity: 0, x: -15 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: i * 0.08 }}
-            className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 dark:bg-purple-900/30"
-          >
-            <div
-              className="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold"
-              style={{
-                background: player.isBot
-                  ? "#4a4a6a"
-                  : "linear-gradient(135deg, #9333ea, #7c3aed)",
-              }}
-            >
-              {player.isBot ? <Bot size={18} /> : <UserRound size={18} />}
-            </div>
-            <div className="flex-1">
-              <div className="flex items-center gap-2">
-                <span className="font-medium text-sm text-black dark:text-white">
-                  {player.name}
-                </span>
-                {player.userId === room.hostId && (
-                  <Crown size={12} className="text-yellow-500" />
-                )}
-                {player.isBot && (
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-gray-200 dark:bg-purple-800 text-gray-600 dark:text-purple-300">
-                    BOT
-                  </span>
-                )}
-              </div>
-            </div>
-            <div
-              className="w-2 h-2 rounded-full"
-              style={{
-                background:
-                  player.isReady || player.isBot ? "#22c55e" : "#d1d5db",
-              }}
-            />
-          </motion.div>
-        ))}
-
-        {/* Empty slots */}
-        {Array.from({ length: room.maxPlayers - players.length }).map(
-          (_, i) => (
-            <div
-              key={`empty-${i}`}
-              className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-gray-200 dark:border-purple-800"
-            >
-              <div className="w-10 h-10 rounded-full bg-gray-200 dark:bg-purple-900" />
-              <span className="text-sm text-gray-400 dark:text-purple-400">
-                Waiting for player...
-              </span>
-            </div>
-          ),
-        )}
-      </div>
-
-      {/* Actions */}
-      <div className="space-y-3">
-        {isHost ? (
-          <>
-            {players.length < room.maxPlayers && (
+          {/* Actions */}
+          <div className="space-y-2">
+            {isHost && players.length < 2 && (
               <Button
-                variant="outline"
-                className="w-full flex items-center justify-center gap-2"
+                className="w-full bg-slate-700 hover:bg-slate-600 text-white"
                 onClick={handleAddBot}
               >
-                <Bot size={16} /> Add AI Bot
+                <Bot className="mr-2 h-4 w-4" /> Add AI Opponent
+              </Button>
+            )}
+            {!isHost && myPlayer && (
+              <Button
+                className={`w-full ${
+                  myPlayer.isReady
+                    ? "bg-slate-700 text-white"
+                    : "bg-green-600 hover:bg-green-500 text-white"
+                }`}
+                onClick={handleReady}
+              >
+                {myPlayer.isReady ? "Cancel Ready" : "Ready!"}
+              </Button>
+            )}
+            {isHost && (
+              <Button
+                className={`w-full ${
+                  canStart
+                    ? "bg-amber-500 hover:bg-amber-400 text-black font-bold"
+                    : "bg-slate-700 text-slate-400 cursor-not-allowed"
+                }`}
+                onClick={handleStart}
+                disabled={!canStart}
+              >
+                <Play className="mr-2 h-4 w-4" />
+                {canStart ? "Start Game" : "Waiting for opponent..."}
               </Button>
             )}
             <Button
-              className={`w-full py-6 text-lg flex items-center justify-center gap-2 ${
-                canStart
-                  ? "bg-purple-600 hover:bg-purple-500 text-white"
-                  : "bg-gray-200 dark:bg-purple-900/30 text-gray-400 cursor-not-allowed"
-              }`}
-              onClick={canStart ? handleStart : undefined}
-              disabled={!canStart}
+              variant="ghost"
+              className="w-full text-slate-400 hover:text-white"
+              onClick={copyInvite}
             >
-              <Play size={20} />
-              {players.length < 2 ? "Need 2+ Players" : "Start Game"}
+              <Copy className="mr-2 h-4 w-4" /> Copy Invite Link
             </Button>
-          </>
-        ) : (
-          <Button
-            variant="outline"
-            className="w-full py-6 text-lg"
-            onClick={handleToggleReady}
-          >
-            {myPlayer?.isReady
-              ? "✓ Ready! (click to unready)"
-              : "Mark as Ready"}
-          </Button>
-        )}
+          </div>
+        </motion.div>
       </div>
-
-      {!isHost && (
-        <p className="text-center text-sm mt-4 text-gray-500 dark:text-purple-400">
-          Waiting for host to start the game...
-        </p>
-      )}
     </div>
   );
 }

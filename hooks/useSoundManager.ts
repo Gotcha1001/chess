@@ -105,7 +105,7 @@ import { useCallback, useRef } from "react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type SoundName =
+export type SoundName =
   // ── existing UNO / card sounds ────────────────────────────────────────────
   | "cardPlay"
   | "cardPlayRed"
@@ -122,7 +122,7 @@ type SoundName =
   | "buttonClick"
   | "roomJoin"
   | "gameStart"
-  // ── new chess sounds ──────────────────────────────────────────────────────
+  // ── chess sounds ──────────────────────────────────────────────────────────
   | "chessMove" // normal piece move
   | "chessCapture" // piece captured
   | "chessCastle" // castling
@@ -130,7 +130,7 @@ type SoundName =
   | "chessPromotion" // pawn promoted
   | "chessGameEnd"; // checkmate / stalemate / draw
 
-// ─── Audio-file helper (for sounds that have an mp3) ─────────────────────────
+// ─── Audio-file helper ────────────────────────────────────────────────────────
 
 function playFile(src: string, volume = 1) {
   const audio = new Audio(src);
@@ -138,9 +138,7 @@ function playFile(src: string, volume = 1) {
   audio.play().catch(() => {}); // silently ignore autoplay policy
 }
 
-// ─── Web-Audio synthesiser ────────────────────────────────────────────────────
-// Generates chess sounds without needing any audio files.
-// If you later add real mp3s to /public/sounds/ they will be used instead.
+// ─── Web-Audio synthesiser (fallback only) ────────────────────────────────────
 
 type OscType = "sine" | "triangle" | "square" | "sawtooth";
 
@@ -180,60 +178,49 @@ function tone(
 
 function synthesiseChessSound(name: SoundName) {
   switch (name) {
-    // Soft two-note thud
     case "chessMove":
       tone(520, 0.07, 0.15, "triangle");
       tone(370, 0.09, 0.1, "triangle", 55);
       break;
-
-    // Heavier crack
     case "chessCapture":
       tone(300, 0.06, 0.22, "sawtooth");
       tone(190, 0.12, 0.18, "square", 50);
       break;
-
-    // Two airy clicks
     case "chessCastle":
       tone(600, 0.08, 0.14, "sine");
       tone(750, 0.08, 0.14, "sine", 120);
       break;
-
-    // Urgent rising pulse
     case "chessCheck":
       tone(440, 0.05, 0.2, "square");
       tone(660, 0.05, 0.2, "square", 80);
       tone(880, 0.07, 0.2, "square", 160);
       break;
-
-    // Triumphant ascending arpeggio
     case "chessPromotion":
       [523, 659, 784, 1047].forEach((f, i) =>
         tone(f, 0.15, 0.18, "sine", i * 80),
       );
       break;
-
-    // Slow descending farewell chord
     case "chessGameEnd":
       [784, 659, 523, 392].forEach((f, i) =>
         tone(f, 0.35, 0.15, "sine", i * 160),
       );
       break;
-
     default:
       break;
   }
 }
 
 // ─── Chess sound dispatcher ───────────────────────────────────────────────────
-// Tries the mp3 file first; falls back to synthesised tone if file is missing.
+// Maps chess events to the mp3s that actually exist in /public/sounds/.
+// If the file fails to load, falls back to the synthesised tone.
 
 const CHESS_SOUND_FILES: Partial<Record<SoundName, string>> = {
-  chessMove: "/sounds/chess-move.mp3",
-  chessCapture: "/sounds/chess-capture.mp3",
-  chessCastle: "/sounds/chess-castle.mp3",
-  chessCheck: "/sounds/chess-check.mp3",
-  chessPromotion: "/sounds/chess-promotion.mp3",
-  chessGameEnd: "/sounds/chess-game-end.mp3",
+  chessMove: "/sounds/your-turns.mp3", // soft placement thud
+  chessCapture: "/sounds/card-play-wild.mp3", // punchy hit
+  chessCastle: "/sounds/card-draw.mp3", // double-action feel
+  chessCheck: "/sounds/check.mp3", // urgent alert
+  chessPromotion: "/sounds/win.mp3", // triumphant
+  chessGameEnd: "/sounds/lose.mp3", // game over
 };
 
 function playChessSound(name: SoundName) {
@@ -243,8 +230,8 @@ function playChessSound(name: SoundName) {
     return;
   }
   const audio = new Audio(src);
-  audio.volume = 1;
-  audio.play().catch(() => synthesiseChessSound(name)); // fallback on 404 / block
+  audio.volume = 0.8;
+  audio.play().catch(() => synthesiseChessSound(name)); // fallback if file missing
 }
 
 // ─── Hook ─────────────────────────────────────────────────────────────────────
@@ -255,13 +242,13 @@ export function useSoundManager() {
   const play = useCallback((sound: SoundName, color?: string) => {
     if (mutedRef.current) return;
 
-    // ── Chess sounds ─────────────────────────────────────────────────────────
+    // ── Chess sounds ──────────────────────────────────────────────────────────
     if (sound.startsWith("chess")) {
       playChessSound(sound);
       return;
     }
 
-    // ── UNO / card sounds (unchanged) ────────────────────────────────────────
+    // ── UNO / card sounds (unchanged) ─────────────────────────────────────────
     try {
       switch (sound) {
         case "cardPlay":
@@ -307,7 +294,7 @@ export function useSoundManager() {
           playFile("/sounds/room-join.mp3");
           break;
         case "gameStart":
-          playFile("/sounds/game-start.mp3");
+          playFile("/sounds/room-join.mp3"); // reuses room-join as game start
           break;
       }
     } catch (e) {

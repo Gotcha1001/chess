@@ -1,16 +1,9 @@
+// // app/layout.tsx
 // import type { Metadata } from "next";
 // import { Geist, Geist_Mono } from "next/font/google";
 // import "./globals.css";
 // import { ClerkProvider } from "@clerk/nextjs";
-// import { Toaster } from "sonner";
-// import { ThemeProvider } from "next-themes";
 // import { ConvexClientProvider } from "./ConvexClientProvider";
-
-// import Navbar from "./components/Navbar";
-
-// import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
-// import { AppSidebar } from "./components/Appsidebar";
-// import Provider from "./provider";
 
 // const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 // const geistMono = Geist_Mono({
@@ -19,8 +12,9 @@
 // });
 
 // export const metadata: Metadata = {
-//   title: "NoteForge",
-//   description: "AI Sheet Music Generator",
+//   title: "Wizardry Insights",
+//   description:
+//     "Ancient wisdom, celestial readings, and the whisper of your destiny",
 // };
 
 // export default function RootLayout({
@@ -29,49 +23,25 @@
 //   children: React.ReactNode;
 // }) {
 //   return (
-//     <ClerkProvider>
-//       <html lang="en" suppressHydrationWarning>
-//         <body
-//           className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-//         >
-//           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-//             <ConvexClientProvider>
-//               <Provider>
-//                 <SidebarProvider>
-//                   <div className="flex min-h-screen w-full flex-col">
-//                     <Navbar />
-//                     <div className="flex flex-1 overflow-hidden">
-//                       <AppSidebar />
-//                       <SidebarInset className="flex-1 overflow-auto">
-//                         <main className="p-4 lg:p-6">{children}</main>
-//                       </SidebarInset>
-//                     </div>
-//                   </div>
-//                 </SidebarProvider>
-//                 <Toaster richColors />
-//               </Provider>
-//             </ConvexClientProvider>
-//           </ThemeProvider>
-//         </body>
-//       </html>
-//     </ClerkProvider>
+//     <html lang="en" suppressHydrationWarning>
+//       <body
+//         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+//       >
+//         <ClerkProvider>
+//           <ConvexClientProvider>{children}</ConvexClientProvider>
+//         </ClerkProvider>
+//       </body>
+//     </html>
 //   );
 // }
 
+// app/layout.tsx
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
-import { Toaster } from "sonner";
-import { ThemeProvider } from "next-themes";
 import { ConvexClientProvider } from "./ConvexClientProvider";
-import Navbar from "./components/Navbar";
-import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
-import Provider from "./provider";
-import { AppSidebar } from "./components/Appsidebar";
-import { BackgroundProvider } from "./context/BackgroundContext";
-import { BoardThemeProvider } from "./context/Boardthemecontext";
-// ← add this
+import { ThemeProvider } from "next-themes";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({
@@ -80,8 +50,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Chess Deluxe",
-  description: "Real-time Chess",
+  title: "Wizardry Insights",
+  description:
+    "Ancient wisdom, celestial readings, and the whisper of your destiny",
 };
 
 export default function RootLayout({
@@ -90,39 +61,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <ClerkProvider>
-      <html lang="en" suppressHydrationWarning>
-        <body
-          className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-        >
-          <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-            <ConvexClientProvider>
-              <Provider>
-                <BackgroundProvider>
-                  <BoardThemeProvider>
-                    {" "}
-                    {/* ← wrap here */}
-                    <SidebarProvider>
-                      <div className="flex min-h-screen w-full flex-col">
-                        <Navbar />
-                        <div className="flex flex-1 overflow-hidden">
-                          <AppSidebar />
-                          <SidebarInset className="flex-1 overflow-auto">
-                            <main className="p-4 lg:p-6">{children}</main>
-                          </SidebarInset>
-                        </div>
-                      </div>
-                    </SidebarProvider>
-                  </BoardThemeProvider>{" "}
-                  {/* ← close here */}
-                </BackgroundProvider>
-
-                <Toaster richColors />
-              </Provider>
-            </ConvexClientProvider>
-          </ThemeProvider>
-        </body>
-      </html>
-    </ClerkProvider>
+    <html lang="en" suppressHydrationWarning>
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+      >
+        <ClerkProvider>
+          <ConvexClientProvider>
+            <ThemeProvider
+              attribute="class"
+              defaultTheme="dark"
+              enableSystem={false}
+            >
+              {children}
+            </ThemeProvider>
+          </ConvexClientProvider>
+        </ClerkProvider>
+      </body>
+    </html>
   );
 }

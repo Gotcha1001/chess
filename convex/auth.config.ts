@@ -1,11 +1,8 @@
-// convex/auth.config.ts
-const authConfig = {
+export default {
   providers: [
     {
-      domain: "https://in-mammal-89.clerk.accounts.dev",
-      applicationID: "convex", // ← must be "convex", not a dynamic env var
+      domain: "https://immune-hound-42.clerk.accounts.dev",
+      applicationID: "convex",
     },
   ],
 };
-
-export default authConfig;

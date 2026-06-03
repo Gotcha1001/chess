@@ -1,93 +1,130 @@
 "use client";
-import { useUser } from "@clerk/nextjs";
-import { useQuery } from "convex/react";
-import { api } from "@/convex/_generated/api";
 import { motion } from "framer-motion";
-import { Trophy, Swords, Handshake, TrendingUp } from "lucide-react";
+import Link from "next/link";
+import { useUser } from "@clerk/nextjs";
+
+import { BookOpen, Sparkles } from "lucide-react";
+import { CrystalBall } from "../components/CrystalBall";
 
 export default function DashboardPage() {
   const { user } = useUser();
-  const games = useQuery(
-    api.game.getFinishedGamesForUser,
-    user ? { userId: user.id } : "skip",
-  );
 
-  if (!user) return null;
-
-  const wins =
-    games?.filter((g) => g.winnerId === user.id).length ?? 0;
-  const losses =
-    games?.filter(
-      (g) => g.status === "finished" && g.winnerId && g.winnerId !== user.id,
-    ).length ?? 0;
-  const draws = games?.filter((g) => g.result === "draw").length ?? 0;
-
-  const stats = [
-    { icon: Trophy,     label: "Wins",   value: wins,                color: "text-amber-400" },
-    { icon: Swords,     label: "Losses", value: losses,              color: "text-red-400"   },
-    { icon: Handshake,  label: "Draws",  value: draws,               color: "text-slate-400" },
-    { icon: TrendingUp, label: "Games",  value: games?.length ?? 0,  color: "text-blue-400"  },
+  const choices = [
+    {
+      href: "/reading",
+      icon: BookOpen,
+      title: "Mystic Reading",
+      subtitle: "Tarot · Runes · Crystal · Astral",
+      description:
+        "Peer into the currents of your life. The cards and runes will illuminate what stirs beneath the surface.",
+      gradient: "from-purple-900/80 to-violet-950/80",
+      borderColor: "border-purple-500/30 hover:border-purple-400/60",
+      glowColor: "rgba(139,63,240,0.5)",
+      accent: "text-purple-300",
+    },
+    {
+      href: "/fortune",
+      icon: Sparkles,
+      title: "Fortune Oracle",
+      subtitle: "Destiny · Love · Wealth · Blessings",
+      description:
+        "Ask the cosmos what is written in your stars. The oracle speaks in the language of signs and omens.",
+      gradient: "from-fuchsia-900/80 to-pink-950/80",
+      borderColor: "border-fuchsia-500/30 hover:border-fuchsia-400/60",
+      glowColor: "rgba(232,121,249,0.5)",
+      accent: "text-fuchsia-300",
+    },
   ];
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8">
-      <h1 className="text-2xl font-bold text-white mb-6">
-        ♟ {user.firstName}&apos;s Stats
-      </h1>
+    <div className="min-h-screen p-8 flex flex-col items-center justify-center">
+      {/* Header */}
+      <motion.div
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="text-center mb-12 space-y-3"
+      >
+        <div className="flex justify-center mb-6 animate-float">
+          <CrystalBall size="sm" glowing />
+        </div>
+        <p className="text-fuchsia-400 font-serif text-xs tracking-[0.5em] uppercase">
+          ✦ Welcome back ✦
+        </p>
+        <h1 className="font-serif text-4xl md:text-5xl text-white glow-text">
+          {user?.firstName ? `${user.firstName}'s Sanctuary` : "Your Sanctuary"}
+        </h1>
+        <p className="text-purple-300/70 font-body text-base max-w-md mx-auto">
+          The veil is thin tonight. What wisdom do you seek?
+        </p>
+        <div className="mystical-divider max-w-xs mx-auto" />
+      </motion.div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
-        {stats.map(({ icon: Icon, label, value, color }) => (
+      {/* Choice cards */}
+      <div className="grid md:grid-cols-2 gap-6 w-full max-w-3xl">
+        {choices.map((choice, i) => (
           <motion.div
-            key={label}
-            initial={{ opacity: 0, y: 20 }}
+            key={choice.href}
+            initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            className="p-4 rounded-2xl border border-slate-700 bg-slate-800 text-center"
+            transition={{ delay: i * 0.15 + 0.2, duration: 0.6 }}
+            whileHover={{ y: -6 }}
           >
-            <Icon className={`mx-auto mb-1 h-5 w-5 ${color}`} />
-            <p className={`text-2xl font-black ${color}`}>{value}</p>
-            <p className="text-xs text-slate-400 mt-0.5">{label}</p>
+            <Link href={choice.href}>
+              <div
+                className={`mystical-card rounded-2xl p-8 cursor-pointer border ${choice.borderColor} transition-all duration-500 h-full`}
+                style={{
+                  background: `linear-gradient(135deg, ${choice.gradient.replace("from-", "").replace(" to-", ", ")})`,
+                }}
+              >
+                <div className="flex flex-col items-center text-center space-y-5">
+                  <motion.div
+                    whileHover={{ rotate: [0, -10, 10, 0] }}
+                    transition={{ duration: 0.5 }}
+                    className="w-16 h-16 rounded-full flex items-center justify-center"
+                    style={{
+                      background: `radial-gradient(circle, ${choice.glowColor} 0%, transparent 70%)`,
+                      boxShadow: `0 0 30px ${choice.glowColor}`,
+                    }}
+                  >
+                    <choice.icon className={`w-8 h-8 ${choice.accent}`} />
+                  </motion.div>
+
+                  <div>
+                    <h2 className="font-serif text-2xl text-white mb-1">
+                      {choice.title}
+                    </h2>
+                    <p
+                      className={`text-xs ${choice.accent} font-serif tracking-widest uppercase`}
+                    >
+                      {choice.subtitle}
+                    </p>
+                  </div>
+
+                  <p className="text-purple-200/70 font-body text-sm leading-relaxed">
+                    {choice.description}
+                  </p>
+
+                  <div
+                    className={`mt-2 px-6 py-2 rounded-full text-sm font-serif ${choice.accent} border border-current/30`}
+                  >
+                    Enter the Circle →
+                  </div>
+                </div>
+              </div>
+            </Link>
           </motion.div>
         ))}
       </div>
 
-      <h2 className="text-lg font-semibold text-white mb-4">Recent Games</h2>
-      <div className="space-y-2">
-        {games?.slice(0, 20).map((g) => {
-          const myColor =
-            g.whitePlayerId === user.id ? "white" : "black";
-          const outcome =
-            g.result === "draw"
-              ? "draw"
-              : g.winnerId === user.id
-                ? "win"
-                : "loss";
-          const outcomeColor =
-            outcome === "win"
-              ? "text-green-400"
-              : outcome === "loss"
-                ? "text-red-400"
-                : "text-slate-400";
-          const emoji =
-            outcome === "win" ? "🏆" : outcome === "loss" ? "💀" : "🤝";
-
-          return (
-            <div
-              key={g._id}
-              className="flex items-center justify-between p-3 rounded-xl border border-slate-700 bg-slate-800 text-sm"
-            >
-              <span className="text-slate-300 capitalize">
-                {myColor === "white" ? "♔" : "♚"} Played as {myColor}
-              </span>
-              <span className="text-slate-500 text-xs capitalize">
-                {g.resultReason?.replace(/_/g, " ")}
-              </span>
-              <span className={`font-bold capitalize ${outcomeColor}`}>
-                {emoji} {outcome}
-              </span>
-            </div>
-          );
-        })}
-      </div>
+      {/* Subtle quote */}
+      <motion.p
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.8 }}
+        className="mt-12 text-purple-700 text-xs font-body italic text-center"
+      >
+        To know thyself is to know the universe
+      </motion.p>
     </div>
   );
 }
